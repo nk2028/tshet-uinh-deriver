@@ -64,6 +64,7 @@
   "dialog.error.title": "Error",
   "dialog.error.message.multipleSchemasRequired": "This option requires two or more schemes.",
   "dialog.error.message.runtime": "Runtime Error",
+  "dialog.error.message.runtimeInSchema": "Runtime Error in scheme “{{name}}”",
   "dialog.error.message.circularReferenceDetected": "Circular reference detected: ",
   "dialog.error.message.schemaNameLookup": "Scheme not found",
   "dialog.error.message.file.fetch": "An error occurred while downloading the file",
