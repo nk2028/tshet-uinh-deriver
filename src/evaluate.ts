@@ -37,17 +37,29 @@ export default async function evaluate(state: MainState): Promise<ReactNode> {
   else await new Promise(resolve => setTimeout(resolve));
 
   try {
-    const derivers: [derive: 推導函數<DeriveResult, [RequireFunction]>, require: Require][] = schemas.map(
+    const derivers: [derive: 推導函數<DeriveResult, [RequireFunction]>, require: Require, name: string][] = schemas.map(
       ({ name, input, parameters }) => {
-        const schema = new 推導方案(rawDeriverFrom(input));
-        const options = parameters.pack();
-        return [schema(options), require(name)];
+        try {
+          const schema = new 推導方案(rawDeriverFrom(input));
+          const options = parameters.pack();
+          return [schema(options), require(name), name];
+        } catch (err) {
+          throw new SchemaError(name, err);
+        }
       },
     );
     return evaluateOption[option](state, (地位, 字頭) =>
-      derivers.map(([derive, require]) => formatResult(derive(地位, 字頭, require(地位, 字頭)))),
+      derivers.map(([derive, require, name]) => {
+        try {
+          return formatResult(derive(地位, 字頭, require(地位, 字頭)));
+        } catch (err) {
+          throw new SchemaError(name, err);
+        }
+      }),
     );
   } catch (err) {
+    if (err instanceof SchemaError)
+      throw notifyError(t("dialog.error.message.runtimeInSchema", { name: err.schemaName }), err.cause);
     throw notifyError(t("dialog.error.message.runtime"), err);
   }
 
@@ -60,6 +72,15 @@ export default async function evaluate(state: MainState): Promise<ReactNode> {
       if (!schema) throw notifyError(t("dialog.error.message.schemaNameLookup"));
       return new SchemaFromRequire(rawDeriverFrom(schema.input), require(sample, newReferences), 音韻地位, 字頭);
     };
+  }
+}
+
+class SchemaError extends Error {
+  constructor(
+    readonly schemaName: string,
+    cause: unknown,
+  ) {
+    super(schemaName, { cause });
   }
 }
 
